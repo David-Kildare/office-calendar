@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Office Calendar</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+  }
+
+  /*
+    The TV panel is physically mounted in portrait, but it still outputs
+    a landscape frame (e.g. 1920x1080). We build a landscape-sized box,
+    rotate it 90 degrees, and center it in the viewport so it fills the
+    portrait screen correctly.
+
+    ROTATE_DEG is currently 90 (clockwise). If the calendar appears
+    upside-down or sideways the wrong way once loaded on the TV, change
+    the value below to -90 and reload.
+  */
+  :root {
+    --rotate-deg: 90deg;
+  }
+
+  .rotate-wrap {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    /* width/height set by JS to match the actual screen, swapped */
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(var(--rotate-deg));
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="rotate-wrap" id="rotateWrap">
+  <iframe
+    id="calendarFrame"
+    src="https://teamup.com/ksvcx2j6jumdbhzjqh"
+    title="Office Teamup Calendar"
+    allow="fullscreen">
+  </iframe>
+</div>
+
+<script>
+  // Size the rotated box to exactly match the screen, with width/height
+  // swapped, so that after rotation it fills the portrait viewport with
+  // no letterboxing or scroll bars.
+  function sizeToScreen() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var wrap = document.getElementById('rotateWrap');
+    // After a 90/-90 rotation, the box's width becomes the screen's
+    // height and vice versa, so we assign the swapped dimensions here.
+    wrap.style.width = h + 'px';
+    wrap.style.height = w + 'px';
+  }
+
+  window.addEventListener('resize', sizeToScreen);
+  window.addEventListener('load', sizeToScreen);
+  sizeToScreen();
+
+  // Auto-refresh the page once every hour to avoid any long-running
+  // session issues in the TV browser.
+  setTimeout(function () {
+    window.location.reload();
+  }, 60 * 60 * 1000);
+</script>
+
+</body>
+</html>
